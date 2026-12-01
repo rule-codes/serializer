@@ -1,0 +1,8 @@
+description: "Declarative one-way value-to-buffer serialization with composable combinators and a result-builder DSL for Swift."
+topics:
+  - primitives
+  - serializer
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
