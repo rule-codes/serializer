@@ -10,7 +10,7 @@
 
             @Test
             func `error map rewrites the upstream failure`() {
-                let serializer = NonZero().mapError { (_: Rejection) -> Downstream in .rejected }
+                let serializer = NonZero().mapFailure { (_: Rejection) -> Downstream in .rejected }
                 var buffer: [UInt8] = []
                 #expect(throws: Downstream.rejected) {
                     try serializer.serialize(0, into: &buffer)
@@ -20,7 +20,7 @@
 
             @Test
             func `error map leaves a successful serialization untouched`() throws(any Swift::Error) {
-                let serializer = NonZero().mapError { (_: Rejection) -> Downstream in .rejected }
+                let serializer = NonZero().mapFailure { (_: Rejection) -> Downstream in .rejected }
                 var buffer: [UInt8] = []
                 try serializer.serialize(5, into: &buffer)
                 #expect(buffer == [5])
@@ -28,7 +28,7 @@
 
             @Test
             func `error map hands the exact upstream failure to the transform`() {
-                let serializer = NonZero().mapError { (failure: Rejection) -> Downstream in
+                let serializer = NonZero().mapFailure { (failure: Rejection) -> Downstream in
                     failure == .zero ? .rejected : .other
                 }
                 var buffer: [UInt8] = []
@@ -41,8 +41,8 @@
             @Test
             func `error map composes with a second error map`() throws(any Swift::Error) {
                 let serializer = NonZero()
-                    .mapError { (_: Rejection) -> Downstream in .rejected }
-                    .mapError { (_: Downstream) -> Rejection in .zero }
+                    .mapFailure { (_: Rejection) -> Downstream in .rejected }
+                    .mapFailure { (_: Downstream) -> Rejection in .zero }
                 var buffer: [UInt8] = []
                 #expect(throws: Rejection.zero) {
                     try serializer.serialize(0, into: &buffer)
