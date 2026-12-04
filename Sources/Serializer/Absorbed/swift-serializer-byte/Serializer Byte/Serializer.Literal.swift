@@ -2,8 +2,9 @@
     public import Carrier
     public import struct Byte.Byte
 
-    extension Serializer where Output == Void, Failure == Never, Buffer: RangeReplaceableCollection, Buffer.Element == Byte {
-        public struct Literal {
+    extension Serializer {
+        public struct Literal<Buffer: RangeReplaceableCollection>
+        where Buffer.Element == Byte {
             @usableFromInline
             let bytes: [Byte]
 

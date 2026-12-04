@@ -4,7 +4,7 @@ public protocol Serializing<Output, Buffer, Failure>: ~Copyable {
     associatedtype Failure: Swift::Error = Never
     associatedtype Body: ~Copyable = Never
 
-    @Serializer<Never, Buffer, Never>.Builder
+    @Serializer.Builder<Buffer>
     var body: Body { borrowing get }
 
     borrowing func serialize(_ output: borrowing Output, into buffer: inout Buffer) throws(Failure)

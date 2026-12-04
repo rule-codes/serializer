@@ -1,10 +1,6 @@
-extension Serializer where Output == Never, Buffer: ~Copyable & ~Escapable, Failure == Never {
-    /// The result builder of the serializers that write into `Buffer`: `Serializer<Never, Buffer, Never>.Builder`.
-    ///
-    /// A builder reads only the buffer, so there is one for each `Buffer`. `Output` and `Failure` are `Never`
-    /// in its path so that a block's output and failure stay free for inference.
+extension Serializer {
     @resultBuilder
-    public struct Builder {}
+    public struct Builder<Buffer: ~Copyable & ~Escapable> {}
 }
 
 extension Serializer.Builder where Buffer: ~Copyable & ~Escapable {

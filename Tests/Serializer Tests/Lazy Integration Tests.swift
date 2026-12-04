@@ -112,7 +112,7 @@
                 #expect(buffer == [2, 7])
             }
             @Test func `infallible factory preserves Never through builder`() {
-                let serializer = Serializer { Lazy { IntSerializer() } }
+                let serializer = Serializer.Witness { Lazy { IntSerializer() } }
                 var buffer: [Int] = []
                 serializer.serialize(3, into: &buffer)
                 #expect(buffer == [3])

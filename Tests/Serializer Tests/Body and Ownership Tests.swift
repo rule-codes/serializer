@@ -22,7 +22,7 @@ extension `Body and Ownership Tests` {
         @Test func `direct closure and body borrow scoped values`() {
             let values = [3, 5]
             var buffer: [Int] = []
-            let serializer = Serializer<Span<Int>, [Int], Never> { Scoped() }
+            let serializer = Serializer.Witness<Span<Int>, [Int], Never> { Scoped() }
             serializer.serialize(values.span, into: &buffer)
             ScopedBody().serialize(values.span, into: &buffer)
             #expect(buffer == [3, 5, 3, 5])
@@ -39,7 +39,7 @@ extension `Body and Ownership Tests` {
         @Test func `body construction retains one noncopyable owner`() {
             let lifetime = Lifetime()
             var buffer: [Int] = []
-            let serializer = Serializer<Int, [Int], Never> { Owned(lifetime: lifetime) }
+            let serializer = Serializer.Witness<Int, [Int], Never> { Owned(lifetime: lifetime) }
             #expect(lifetime.destroyed == 0)
             serializer.serialize(3, into: &buffer)
             serializer.serialize(5, into: &buffer)
@@ -54,14 +54,14 @@ private struct Infallible: Serializing {}
 
 extension Infallible {
     var body: some Serializing<Int, [Int], Never> {
-        Serializer<Int, [Int], Never> { value, buffer in buffer.append(value) }
+        Serializer.Witness<Int, [Int], Never> { value, buffer in buffer.append(value) }
     }
 }
 private struct Positive: Serializing {}
 
 extension Positive {
     var body: some Serializing<Int, [Int], Rejection> {
-        Serializer<Int, [Int], Rejection> { value, buffer throws(Rejection) in
+        Serializer.Witness<Int, [Int], Rejection> { value, buffer throws(Rejection) in
             guard value >= 0 else { throw .negative }
             buffer.append(value)
         }
@@ -94,7 +94,7 @@ extension Owned {
         @Suite struct `Serializer structural builder borrows product fields` {
             @Test func `noncopyable fields survive repeated serialization`() {
                 let value = Pair(Field(value: 2), Field(value: 7))
-                let serializer = Serializer {
+                let serializer = Serializer.Witness {
                     FieldSerializer()
                     FieldSerializer()
                 }
@@ -107,7 +107,7 @@ extension Owned {
             @Test func `noncopyable serializer components remain owned`() {
                 let first = Lifetime()
                 let second = Lifetime()
-                let serializer = Serializer {
+                let serializer = Serializer.Witness {
                     Owned(lifetime: first)
                     Owned(lifetime: second)
                 }
@@ -133,7 +133,7 @@ extension Owned {
         @Suite struct `Serializer conditional construction chooses one branch` {
             @Test func `condition is decided during construction`() throws {
                 var chooseFirst = true
-                let serializer = Serializer {
+                let serializer = Serializer.Witness {
                     if chooseFirst { Infallible() } else { Positive() }
                 }
                 chooseFirst = false
@@ -144,7 +144,7 @@ extension Owned {
             }
             @Test func `selected branch preserves failure provenance`() {
                 let selectFirst = false
-                let serializer = Serializer {
+                let serializer = Serializer.Witness {
                     if selectFirst { Infallible() } else { Positive() }
                 }
                 var buffer: [Int] = []

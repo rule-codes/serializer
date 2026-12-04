@@ -141,7 +141,7 @@
 
             @Test
             func `fluent error access and maps stay copyable with copyable owners`() throws {
-                let upstream = Serializer<Int, Buffer, Owned.Error> { value, buffer in
+                let upstream = Serializer.Witness<Int, Buffer, Owned.Error> { value, buffer in
                     buffer.values.append(value)
                 }
                 let mappedErrors = upstream.mapError { Mapped.upstream($0) }

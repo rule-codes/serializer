@@ -9,7 +9,7 @@ extension `Serializer.Witness Tests` {
 
         @Test
         func `a witness serializes through its closure`() {
-            let witness = Serializer<Int, [UInt8], Never> { value, buffer in
+            let witness = Serializer.Witness<Int, [UInt8], Never> { value, buffer in
                 buffer.append(UInt8(truncatingIfNeeded: value))
             }
             var buffer: [UInt8] = [10]
@@ -19,7 +19,7 @@ extension `Serializer.Witness Tests` {
 
         @Test
         func `a pure witness needs no try`() {
-            let pure = Serializer<UInt8, [UInt8], Never> { value, buffer in buffer.append(value) }
+            let pure = Serializer.Witness<UInt8, [UInt8], Never> { value, buffer in buffer.append(value) }
             var buffer: [UInt8] = []
             pure.serialize(255, into: &buffer)
             #expect(buffer == [255])
@@ -28,7 +28,7 @@ extension `Serializer.Witness Tests` {
         @Test
         func `a witness propagates its typed failure`() {
             struct Forbidden: Swift::Error, Equatable {}
-            let witness = Serializer<Int, [UInt8], Forbidden> { value, buffer throws(Forbidden) in
+            let witness = Serializer.Witness<Int, [UInt8], Forbidden> { value, buffer throws(Forbidden) in
                 guard value != 0 else { throw Forbidden() }
                 buffer.append(UInt8(truncatingIfNeeded: value))
             }
@@ -44,7 +44,7 @@ extension `Serializer.Witness Tests` {
             struct Token: ~Copyable {
                 let value: UInt8
             }
-            let witness = Serializer<Token, [UInt8], Never> { token, buffer in
+            let witness = Serializer.Witness<Token, [UInt8], Never> { token, buffer in
                 buffer.append(token.value)
             }
             var buffer: [UInt8] = []

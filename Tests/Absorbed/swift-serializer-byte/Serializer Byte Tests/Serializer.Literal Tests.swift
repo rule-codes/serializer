@@ -25,7 +25,7 @@
 
         @Test
         func `Literal from byte array appends bytes`() {
-            let literal = Serializer<Void, [Byte], Never>.Literal([Byte(bitPattern: 0x48), Byte(bitPattern: 0x69)] as [Byte])
+            let literal = Serializer.Literal<[Byte]>([Byte(bitPattern: 0x48), Byte(bitPattern: 0x69)] as [Byte])
             var buffer: [Byte] = []
             literal.serialize((), into: &buffer)
             #expect(buffer == [Byte(bitPattern: 0x48), Byte(bitPattern: 0x69)])
@@ -33,7 +33,7 @@
 
         @Test
         func `Literal accepts any UInt8 carrier sequence`() {
-            let literal = Serializer<Void, [Byte], Never>.Literal([
+            let literal = Serializer.Literal<[Byte]>([
                 Octet(0xCA),
                 Octet(0xFE),
             ])
@@ -46,7 +46,7 @@
 
         @Test
         func `Literal supports another range-replaceable byte buffer`() {
-            let literal = Serializer<Void, ContiguousArray<Byte>, Never>.Literal([Byte(bitPattern: 0x01), Byte(bitPattern: 0x02)] as [Byte])
+            let literal = Serializer.Literal<ContiguousArray<Byte>>([Byte(bitPattern: 0x01), Byte(bitPattern: 0x02)] as [Byte])
             var buffer: ContiguousArray<Byte> = [Byte(bitPattern: 0x00)]
 
             literal.serialize((), into: &buffer)
@@ -56,7 +56,7 @@
 
         @Test
         func `Literal from StaticString appends UTF-8 bytes`() {
-            let literal = Serializer<Void, [Byte], Never>.Literal("Hi")
+            let literal = Serializer.Literal<[Byte]>("Hi")
             var buffer: [Byte] = []
             literal.serialize((), into: &buffer)
             #expect(buffer == "Hi".utf8.map(Byte.init(bitPattern:)))
@@ -64,7 +64,7 @@
 
         @Test
         func `Literal appends to existing buffer (does not replace)`() {
-            let literal = Serializer<Void, [Byte], Never>.Literal(", world")
+            let literal = Serializer.Literal<[Byte]>(", world")
             var buffer: [Byte] = "hello".utf8.map(Byte.init(bitPattern:))
             literal.serialize((), into: &buffer)
             #expect(buffer == "hello, world".utf8.map(Byte.init(bitPattern:)))
@@ -75,7 +75,7 @@
 
         @Test
         func `Literal with empty bytes is a no-op`() {
-            let literal = Serializer<Void, [Byte], Never>.Literal([] as [Byte])
+            let literal = Serializer.Literal<[Byte]>([] as [Byte])
             var buffer: [Byte] = "preserved".utf8.map(Byte.init(bitPattern:))
             literal.serialize((), into: &buffer)
             #expect(buffer == "preserved".utf8.map(Byte.init(bitPattern:)))
@@ -83,7 +83,7 @@
 
         @Test
         func `Literal from string literal compiles via ExpressibleByStringLiteral`() {
-            let literal: Serializer<Void, [Byte], Never>.Literal = ", "
+            let literal: Serializer.Literal<[Byte]> = ", "
             var buffer: [Byte] = []
             literal.serialize((), into: &buffer)
             #expect(buffer == ", ".utf8.map(Byte.init(bitPattern:)))
@@ -99,7 +99,7 @@
                 return S.Output.self
             }
 
-            let literal = Serializer<Void, [Byte], Never>.Literal("hi")
+            let literal = Serializer.Literal<[Byte]>("hi")
             let outputType = acceptsAnySerializer(literal)
             #expect(outputType == Void.self)
         }
@@ -107,13 +107,13 @@
         @Test
         func `Literal is Failure == Never`() {
 
-            let _: Serializer<Void, [Byte], Never>.Literal.Failure.Type = Never.self
+            let _: Serializer.Literal<[Byte]>.Failure.Type = Never.self
         }
 
         @Test
         func `Literal via Buffer-returning convenience extension`() {
 
-            let literal = Serializer<Void, [Byte], Never>.Literal("xyz")
+            let literal = Serializer.Literal<[Byte]>("xyz")
             let buffer: [Byte] = literal.serialize(())
             #expect(buffer == "xyz".utf8.map(Byte.init(bitPattern:)))
         }
