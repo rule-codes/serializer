@@ -98,11 +98,8 @@ where
     extension Serializing
     where Self: ~Copyable, Output: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
 
-        // swift-linter:disable:next compound identifier
-        // REASON: one name with `Parsing.mapFailure` (parser) and `Coding.mapFailure` (coder); the
-        // `Coding` overload must keep this name to be chosen for a coder, so the three are renamed
-        // only together.
-        @inlinable public consuming func mapFailure<E: Swift::Error>(
+        @inlinable
+        public consuming func mapError<E: Swift::Error>(
             _ transform: @escaping (Failure) -> E
         ) -> Map<Failure, E, Never>.Error.Serializer<Self> {
             .init(Map(transform), self)
