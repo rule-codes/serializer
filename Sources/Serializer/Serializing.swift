@@ -99,7 +99,9 @@ where
     where Self: ~Copyable, Output: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
 
         @inlinable
-        public consuming func mapError<E: Swift::Error>(
+        // swift-linter:disable:next compound identifier
+        // REASON: rule I10 on the rule-codes organization page: the thrown type of a parser, serializer or coder is changed by `mapFailure(_:)`, one name in parser, serializer and coder.
+        public consuming func mapFailure<E: Swift::Error>(
             _ transform: @escaping (Failure) -> E
         ) -> Map<Failure, E, Never>.Error.Serializer<Self> {
             .init(Map(transform), self)

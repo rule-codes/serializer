@@ -29,11 +29,11 @@
             @Test
             func `explicit error transforms compose noncopyable owners and preserve partial writes`() throws {
                 let lifetime = Lifetime()
-                let firstMap = Owned(lifetime: lifetime).mapError { error -> Mapped in
+                let firstMap = Owned(lifetime: lifetime).mapFailure { error -> Mapped in
                     lifetime.mapped += 1
                     return .upstream(error)
                 }
-                let serializer = firstMap.mapError { error -> Mapped in error }
+                let serializer = firstMap.mapFailure { error -> Mapped in error }
                 requireFailure(serializer, Mapped.self)
                 var buffer = Buffer()
                 try serializer.serialize(1, into: &buffer)
@@ -110,7 +110,7 @@
             func `error mapping composes with a throwing contramap without copying the owner`() throws {
                 let lifetime = Lifetime()
                 let upstream = Owned(lifetime: lifetime).contramap(transform)
-                let serializer = upstream.mapError { Mapped.composition($0) }
+                let serializer = upstream.mapFailure { Mapped.composition($0) }
                 let invalid = Value(number: -1)
                 let accepted = Value(number: 3)
                 var buffer = Buffer()
@@ -144,7 +144,7 @@
                 let upstream = Serializer.Witness<Int, Buffer, Owned.Error> { value, buffer in
                     buffer.values.append(value)
                 }
-                let mappedErrors = upstream.mapError { Mapped.upstream($0) }
+                let mappedErrors = upstream.mapFailure { Mapped.upstream($0) }
                 requireCopyable(mappedErrors)
                 let total = upstream.contramap { (value: borrowing Value) in value.number }
                 requireCopyable(total)

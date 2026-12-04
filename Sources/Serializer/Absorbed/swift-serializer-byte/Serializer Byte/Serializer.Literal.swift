@@ -64,4 +64,8 @@
             self.bytes = String(value).utf8.map(Byte.init(bitPattern:))
         }
     }
+
+    @available(*, deprecated, renamed: "Serializer.Literal")
+    public typealias Literal<Buffer: RangeReplaceableCollection> = Serializer.Literal<Buffer>
+    where Buffer.Element == Byte
 #endif
