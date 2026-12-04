@@ -1,5 +1,4 @@
 #if Pair
-    public import Serializer_Core
     public import Either
     public import Pair
 

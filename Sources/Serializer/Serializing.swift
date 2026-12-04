@@ -1,20 +1,113 @@
+public protocol Serializing<Output, Buffer, Failure>: ~Copyable {
+    associatedtype Output: ~Copyable & ~Escapable
+    associatedtype Buffer: ~Copyable & ~Escapable
+    associatedtype Failure: Swift::Error = Never
+    associatedtype Body: ~Copyable = Never
+
+    @Serializer<Never, Buffer, Never>.Builder
+    var body: Body { borrowing get }
+
+    borrowing func serialize(_ output: borrowing Output, into buffer: inout Buffer) throws(Failure)
+}
+
+extension Serializing
+where
+    Self: ~Copyable,
+    Output: ~Copyable & ~Escapable,
+    Buffer: ~Copyable & ~Escapable,
+    Body == Never
+{
+    @inlinable
+    public var body: Never {
+        borrowing get {
+            fatalError("\(Self.self) is a leaf serializer: implement serialize(_:into:) directly")
+        }
+    }
+}
+
+extension Serializing
+where
+    Self: ~Copyable,
+    Output: ~Copyable & ~Escapable,
+    Buffer: ~Copyable & ~Escapable,
+    Body: Serializing & ~Copyable,
+    Body.Output: ~Copyable & ~Escapable,
+    Body.Buffer: ~Copyable & ~Escapable
+{
+    @inlinable
+    public borrowing func serialize(_ output: borrowing Body.Output, into buffer: inout Body.Buffer) throws(Body.Failure) {
+        try body.serialize(output, into: &buffer)
+    }
+}
+
+extension Serializing
+where
+    Self: ~Copyable,
+    Output: ~Copyable & ~Escapable,
+    Buffer: RangeReplaceableCollection
+{
+    @inlinable
+    public borrowing func serialize(_ output: borrowing Output) throws(Failure) -> Buffer {
+        var buffer = Buffer()
+        try serialize(output, into: &buffer)
+        return buffer
+    }
+}
+
 #if Map
-    public import Serializer_Core
+    public import Map
+    public import Either
+
+    extension Serializing
+    where Self: ~Copyable, Output: ~Copyable & Escapable, Buffer: ~Copyable & ~Escapable {
+        @inlinable
+        public consuming func contramap<NewOutput: ~Copyable & ~Escapable>(
+            _ transform: @escaping (borrowing NewOutput) -> Output
+        ) -> Map<NewOutput, Output, Failure>.Serializer<Self> {
+            .init(upstream: self, transform: { value throws(Failure) in transform(value) }, failure: { $0 })
+        }
+
+        @inlinable
+        @_disfavoredOverload
+        public consuming func contramap<NewOutput: ~Copyable & ~Escapable, E: Swift::Error>(
+            _ transform: @escaping (borrowing NewOutput) throws(E) -> Output
+        ) -> Map<NewOutput, Output, Either<Failure, E>>.Serializer<Self> {
+            .init(
+                upstream: self,
+                transform: { value throws(Either<Failure, E>) in
+                    do throws(E) { return try transform(value) } catch { throw .right(error) }
+                },
+                failure: { .left($0) }
+            )
+        }
+    }
+
+    extension Serializing
+    where Self: ~Copyable, Output: ~Copyable & Escapable, Buffer: ~Copyable & ~Escapable, Failure == Never {
+        @inlinable
+        public consuming func contramap<NewOutput: ~Copyable & ~Escapable, E: Swift::Error>(
+            _ transform: @escaping (borrowing NewOutput) throws(E) -> Output
+        ) -> Map<NewOutput, Output, E>.Serializer<Self> {
+            .init(upstream: self, transform: transform, failure: { $0 })
+        }
+    }
+#endif
+
+#if Map
     public import Map
     extension Serializing
     where Self: ~Copyable, Output: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
 
         @inlinable
-        public consuming func mapFailure<E: Swift::Error>(
+        public consuming func mapError<E: Swift::Error>(
             _ transform: @escaping (Failure) -> E
         ) -> Map<Failure, E, Never>.Error.Serializer<Self> {
-            Map<Failure, E, Never>(transform).errorSerializer(self)
+            .init(Map(transform), self)
         }
     }
 #endif
 
 #if Optic
-    public import Serializer_Core
     public import Either
     public import Map
     public import Optic
@@ -61,7 +154,6 @@
 #endif
 
 #if Optic
-    public import Serializer_Core
     public import Map
     public import Optic
 
@@ -84,7 +176,6 @@
 #endif
 
 #if Optic
-    public import Serializer_Core
     public import Either
     public import Map
     public import Optic

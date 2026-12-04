@@ -1,5 +1,4 @@
 #if Either
-    public import Serializer_Core
     public import Either
 
     extension Either

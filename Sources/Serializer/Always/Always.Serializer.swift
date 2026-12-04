@@ -1,5 +1,4 @@
 #if Always
-    public import Serializer_Core
     public import Always
 
     extension Always::Always {

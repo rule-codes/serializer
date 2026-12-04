@@ -1,5 +1,4 @@
 #if Tagged
-    public import Serializer_Core
     public import Tagged
 
     extension Tagged::Tagged

@@ -1,5 +1,3 @@
-public import Serializer_Core
-
 public struct Serializer<
     Output: ~Copyable & ~Escapable,
     Buffer: ~Copyable & ~Escapable,
@@ -15,7 +13,7 @@ public struct Serializer<
     }
 
     @inlinable
-    public init<S: Serializing & ~Copyable>(@Builder<Buffer> _ build: () -> S)
+    public init<S: Serializing & ~Copyable>(@Serializer<Never, Buffer, Never>.Builder _ build: () -> S)
     where
         S.Output: ~Copyable & ~Escapable,
         S.Buffer: ~Copyable & ~Escapable,

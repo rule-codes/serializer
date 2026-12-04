@@ -1,5 +1,3 @@
-public import Serializer_Core
-
 extension Swift::Optional
 where
     Wrapped: Serializing & ~Copyable,

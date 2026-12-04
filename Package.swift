@@ -12,10 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Serializer", targets: ["Serializer"]),
-
-        .library(name: "Serializer Foundation Integration", targets: ["Serializer Foundation Integration"]),
-        .library(name: "Serializer Test Support", targets: ["Serializer Test Support"]),
+        .library(name: "Serializer", targets: ["Serializer"])
     ],
     traits: [
         .trait(name: "Either", description: "Serialization integration for Either"),
@@ -45,11 +42,9 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/carrier", branch: "main"),
     ],
     targets: [
-        .target(name: "Serializer Core"),
         .target(
             name: "Serializer",
             dependencies: [
-                .target(name: "Serializer Core"),
                 .product(name: "Repetition", package: "repetition"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Always", package: "always"),
@@ -64,27 +59,11 @@ let package = Package(
             ],
             path: "Sources/Serializer"
         ),
-
-        .target(
-            name: "Serializer Foundation Integration",
-            dependencies: [
-                .target(name: "Serializer")
-            ],
-            path: "Sources/Serializer Foundation Integration"
-        ),
-        .target(
-            name: "Serializer Test Support",
-            dependencies: [
-                .target(name: "Serializer")
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Serializer Tests",
             dependencies: [
                 .target(name: "Serializer"),
                 .product(name: "Either", package: "either"),
-                .target(name: "Serializer Test Support"),
             ],
             path: "Tests/Serializer Tests"
         ),

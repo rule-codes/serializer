@@ -1,5 +1,4 @@
 #if Map
-    public import Serializer_Core
     public import Map
 
     extension Map.Error where Source: Swift::Error, Target: Swift::Error, Failure == Never {
@@ -32,19 +31,6 @@
                     throw base(error)
                 }
             }
-        }
-    }
-
-    extension Map where Source: Swift::Error, Target: Swift::Error, Failure == Never {
-
-        @inlinable
-        public func errorSerializer<P: Serializing & ~Copyable>(_ upstream: consuming P) -> Error.Serializer<P>
-        where
-            P.Buffer: ~Copyable & ~Escapable,
-            P.Output: ~Copyable & ~Escapable,
-            P.Failure == Source
-        {
-            .init(self, upstream)
         }
     }
 

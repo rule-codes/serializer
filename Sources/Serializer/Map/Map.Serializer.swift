@@ -1,5 +1,4 @@
 #if Map
-    public import Serializer_Core
     public import Map
 
     extension Map where Source: ~Copyable & ~Escapable, Target: ~Copyable & Escapable {

@@ -1,8 +1,36 @@
+extension Serializer where Output == Never, Buffer: ~Copyable & ~Escapable, Failure == Never {
+    /// The result builder of the serializers that write into `Buffer`: `Serializer<Never, Buffer, Never>.Builder`.
+    ///
+    /// A builder reads only the buffer, so there is one for each `Buffer`. `Output` and `Failure` are `Never`
+    /// in its path so that a block's output and failure stay free for inference.
+    @resultBuilder
+    public struct Builder {}
+}
+
+extension Serializer.Builder where Buffer: ~Copyable & ~Escapable {
+    @inlinable
+    public static func buildExpression<S: Serializing & ~Copyable>(_ serializer: consuming S) -> S
+    where S.Output: ~Copyable & ~Escapable, S.Buffer: ~Copyable & ~Escapable, S.Buffer == Buffer {
+        serializer
+    }
+
+    @inlinable
+    public static func buildBlock<S: Serializing & ~Copyable>(_ serializer: consuming S) -> S
+    where S.Output: ~Copyable & ~Escapable, S.Buffer: ~Copyable & ~Escapable, S.Buffer == Buffer {
+        serializer
+    }
+
+    @inlinable
+    public static func buildPartialBlock<S: Serializing & ~Copyable>(first: consuming S) -> S
+    where S.Output: ~Copyable & ~Escapable, S.Buffer: ~Copyable & ~Escapable, S.Buffer == Buffer {
+        first
+    }
+}
+
 #if Either
-    public import Serializer_Core
     public import Either
 
-    extension Serializer::Builder where Buffer: ~Copyable & ~Escapable {
+    extension Serializer.Builder where Buffer: ~Copyable & ~Escapable {
         @inlinable
         public static func buildExpression<L: Serializing & ~Copyable, R: Serializing & ~Copyable>(
             _ either: consuming Either<L, R>
@@ -61,10 +89,9 @@
 #endif
 
 #if Lazy
-    public import Serializer_Core
     public import Lazy
     public import Either
-    extension Builder where Buffer: ~Copyable & ~Escapable {
+    extension Serializer.Builder where Buffer: ~Copyable & ~Escapable {
         @inlinable
         public static func buildExpression<S: Serializing & ~Copyable, E: Swift::Error>(
             _ lazy: Lazy<S, E>
@@ -83,11 +110,10 @@
 #endif
 
 #if Pair
-    public import Serializer_Core
     public import Pair
     public import Either
 
-    extension Builder where Buffer: ~Copyable & ~Escapable {
+    extension Serializer.Builder where Buffer: ~Copyable & ~Escapable {
         @inlinable
         @_disfavoredOverload
         public static func buildPartialBlock<A: Serializing & ~Copyable, N: Serializing & ~Copyable>(
