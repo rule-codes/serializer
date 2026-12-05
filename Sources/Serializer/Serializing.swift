@@ -2,7 +2,10 @@ public protocol Serializing<Output, Buffer, Failure>: ~Copyable {
     associatedtype Output: ~Copyable & ~Escapable
     associatedtype Buffer: ~Copyable & ~Escapable
     associatedtype Failure: Swift::Error = Never
-    associatedtype Body: ~Copyable = Never
+    // Copyable: with a noncopyable Body the requirement is a read coroutine, and the default's coroutine reached a
+    // conforming module as a shared function without a body, which a compiler with assertions (Windows) stops on
+    // (rule-codes/toolchain-issues#25).
+    associatedtype Body = Never
 
     @Serializer.Builder<Buffer>
     var body: Body { borrowing get }
@@ -17,8 +20,6 @@ where
     Buffer: ~Copyable & ~Escapable,
     Body == Never
 {
-    // Not @inlinable: a conforming module's copy of the inlined read accessor had no body, and Swift 6.4.3 with
-    // assertions (Windows) stops on it.
     public var body: Never {
         borrowing get {
             fatalError("\(Self.self) is a leaf serializer: implement serialize(_:into:) directly")
@@ -31,7 +32,7 @@ where
     Self: ~Copyable,
     Output: ~Copyable & ~Escapable,
     Buffer: ~Copyable & ~Escapable,
-    Body: Serializing & ~Copyable,
+    Body: Serializing,
     Body.Output: ~Copyable & ~Escapable,
     Body.Buffer: ~Copyable & ~Escapable
 {
