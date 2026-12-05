@@ -33,7 +33,7 @@
                 guard wrapped.bounds.bounds != .empty else { throw .left(.emptyBounds) }
                 let count = Cardinal(UInt(output.count))
                 guard wrapped.bounds.contains(count) else {
-                    throw .left(wrapped.bounds.permitsAnother(after: count) ? .insufficient(actual: count) : .excessive(actual: count))
+                    throw .left(wrapped.bounds.continues(after: count) ? .insufficient(actual: count) : .excessive(actual: count))
                 }
                 for index in output.indices {
                     if index > 0 {
