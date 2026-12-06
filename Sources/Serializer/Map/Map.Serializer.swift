@@ -10,8 +10,6 @@
             Upstream.Output == Target
         {
 
-            public typealias Output = Source
-            public typealias Buffer = Upstream.Buffer
             public let upstream: Upstream
             public let transform: (borrowing Source) throws(Failure) -> Target
             public let failure: (Upstream.Failure) -> Failure
@@ -26,15 +24,27 @@
                 self.transform = transform
                 self.failure = failure
             }
+        }
+    }
 
-            @inlinable
-            public borrowing func serialize(_ output: borrowing Source, into buffer: inout Buffer) throws(Failure) {
-                let value = try transform(output)
-                do throws(Upstream.Failure) {
-                    try upstream.serialize(value, into: &buffer)
-                } catch {
-                    throw failure(error)
-                }
+    extension Map.Serializer
+    where
+        Source: ~Copyable & ~Escapable,
+        Target: ~Copyable & Escapable,
+        Upstream: ~Copyable,
+        Upstream.Output: ~Copyable & Escapable,
+        Upstream.Buffer: ~Copyable & ~Escapable
+    {
+        public typealias Output = Source
+        public typealias Buffer = Upstream.Buffer
+
+        @inlinable
+        public borrowing func serialize(_ output: borrowing Source, into buffer: inout Buffer) throws(Failure) {
+            let value = try transform(output)
+            do throws(Upstream.Failure) {
+                try upstream.serialize(value, into: &buffer)
+            } catch {
+                throw failure(error)
             }
         }
     }

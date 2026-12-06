@@ -45,7 +45,7 @@
                 let serializer = Text().map(backward: nonNegativeAdapter)
 
                 var buffer: [UInt8] = []
-                do {
+                do throws(Either<Never, BackwardFailure>) {
                     try serializer.serialize(-1, into: &buffer)
                     Issue.record("Expected the backward direction to fail")
                 } catch {
@@ -89,7 +89,7 @@
 
                 #expect(buffer == Array("9".utf8))
 
-                do {
+                do throws(Either<Never, MatchFailure>) {
                     try serializer.serialize(.empty, into: &buffer)
                     Issue.record("Expected the match to fail")
                 } catch {

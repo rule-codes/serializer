@@ -7,20 +7,30 @@
         public struct Serializer<Upstream: Serializing & ~Copyable>: Serializing, ~Copyable
         where Upstream.Output: ~Copyable & Escapable, Upstream.Output == Underlying, Upstream.Buffer: ~Copyable & ~Escapable {
 
-            public typealias Output = Tagged::Tagged<Tag, Underlying>
-            public typealias Buffer = Upstream.Buffer
-            public typealias Failure = Upstream.Failure
             public let upstream: Upstream
 
             @inlinable public init(_ upstream: consuming Upstream) { self.upstream = upstream }
+        }
+    }
 
-            @inlinable
-            public borrowing func serialize(
-                _ output: borrowing Output,
-                into buffer: inout Buffer
-            ) throws(Failure) {
-                try upstream.serialize(output.underlying, into: &buffer)
-            }
+    extension Tagged::Tagged.Serializer
+    where
+        Tag: ~Copyable & ~Escapable,
+        Underlying: ~Copyable,
+        Upstream: ~Copyable,
+        Upstream.Output: ~Copyable,
+        Upstream.Buffer: ~Copyable & ~Escapable
+    {
+        public typealias Output = Tagged::Tagged<Tag, Underlying>
+        public typealias Buffer = Upstream.Buffer
+        public typealias Failure = Upstream.Failure
+
+        @inlinable
+        public borrowing func serialize(
+            _ output: borrowing Output,
+            into buffer: inout Buffer
+        ) throws(Failure) {
+            try upstream.serialize(output.underlying, into: &buffer)
         }
     }
 

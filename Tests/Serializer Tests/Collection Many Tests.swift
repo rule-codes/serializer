@@ -51,7 +51,7 @@
 
         @Test
         func `rejects more elements than the maximum`() {
-            let serializer = Repetition(Cardinal(1)...Cardinal(2), operation: RepeatedCharacter()).serializer()
+            let serializer = Repetition(.one...Cardinal(2), operation: RepeatedCharacter()).serializer()
 
             var buffer: [UInt8] = []
             #expect(throws: Either<Repetition<ClosedRange<Cardinal>, RepeatedCharacter>.Error, Never>.self) {

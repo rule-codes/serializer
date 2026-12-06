@@ -31,7 +31,7 @@ extension `Body and Ownership Tests` {
 
         @Test func `present optional failures propagate without disappearing`() {
             var buffer: [Int] = []
-            let serializer = Optional<Positive>.Serializer(Positive())
+            let serializer = Positive?.Serializer(Positive())
             #expect(throws: Rejection.negative) { try serializer.serialize(-1, into: &buffer) }
             #expect(buffer.isEmpty)
         }

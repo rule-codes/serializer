@@ -64,13 +64,10 @@ let package = Package(
             dependencies: [
                 .target(name: "Serializer"),
                 .product(name: "Either", package: "either"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Carrier", package: "carrier"),
             ],
             path: "Tests/Serializer Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-serializer-byte Serializer Byte Tests",
-            dependencies: [.product(name: "Byte", package: "byte"), .product(name: "Carrier", package: "carrier"), .target(name: "Serializer")],
-            path: "Tests/Absorbed/swift-serializer-byte/Serializer Byte Tests"
         ),
     ],
     swiftLanguageModes: [.v6]

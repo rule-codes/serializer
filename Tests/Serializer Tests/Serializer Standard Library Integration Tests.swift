@@ -59,7 +59,7 @@ extension CountSerializer {
 extension `Serializer Standard Library Integration Tests` {
     @Suite struct `Explicit optional serializers retain owned components` {
         @Test func `noncopyable values and serializers can be borrowed repeatedly`() {
-            let serializer = Optional<OwnedCountSerializer>.Serializer(OwnedCountSerializer())
+            let serializer = OwnedCountSerializer?.Serializer(OwnedCountSerializer())
             let value: OwnedCount? = .some(OwnedCount(value: 7))
             var buffer = OwnedBuffer()
             serializer.serialize(value, into: &buffer)

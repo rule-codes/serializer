@@ -18,9 +18,6 @@
             Separator.Buffer: ~Copyable & ~Escapable
         {
 
-            public typealias Output = [Operation.Output]
-            public typealias Buffer = Operation.Buffer
-            public typealias Failure = Either<Repetition<Bounds, Operation>.Error, Either<Operation.Failure, Separator.Failure>>
             public let wrapped: Repetition<Bounds, Operation>
             public let separator: Separator
 
@@ -28,19 +25,31 @@
                 self.wrapped = wrapped
                 self.separator = separator
             }
+        }
+    }
 
-            public borrowing func serialize(_ output: borrowing Output, into buffer: inout Buffer) throws(Failure) {
-                guard wrapped.bounds.bounds != .empty else { throw .left(.emptyBounds) }
-                let count = Cardinal(UInt(output.count))
-                guard wrapped.bounds.contains(count) else {
-                    throw .left(wrapped.bounds.continues(after: count) ? .insufficient(actual: count) : .excessive(actual: count))
+    extension Repetition.Serializer.Separated
+    where
+        Operation: ~Copyable,
+        Operation.Buffer: ~Copyable & ~Escapable,
+        Separator: ~Copyable,
+        Separator.Buffer: ~Copyable & ~Escapable
+    {
+        public typealias Output = [Operation.Output]
+        public typealias Buffer = Operation.Buffer
+        public typealias Failure = Either<Repetition<Bounds, Operation>.Error, Either<Operation.Failure, Separator.Failure>>
+
+        public borrowing func serialize(_ output: borrowing Output, into buffer: inout Buffer) throws(Failure) {
+            guard wrapped.bounds.bounds != .empty else { throw .left(.emptyBounds) }
+            let count = Cardinal(UInt(output.count))
+            guard wrapped.bounds.contains(count) else {
+                throw .left(wrapped.bounds.continues(after: count) ? .insufficient(actual: count) : .excessive(actual: count))
+            }
+            for index in output.indices {
+                if index > 0 {
+                    do throws(Separator.Failure) { try separator.serialize((), into: &buffer) } catch { throw .right(.right(error)) }
                 }
-                for index in output.indices {
-                    if index > 0 {
-                        do throws(Separator.Failure) { try separator.serialize((), into: &buffer) } catch { throw .right(.right(error)) }
-                    }
-                    do throws(Operation.Failure) { try wrapped.operation.serialize(output[index], into: &buffer) } catch { throw .right(.left(error)) }
-                }
+                do throws(Operation.Failure) { try wrapped.operation.serialize(output[index], into: &buffer) } catch { throw .right(.left(error)) }
             }
         }
     }

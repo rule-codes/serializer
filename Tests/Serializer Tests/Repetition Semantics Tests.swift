@@ -28,7 +28,7 @@
             }
 
             @Test func `separated count validation precedes every write`() {
-                let serializer = Repetition(Cardinal(1)...Cardinal(2), operation: Element()).serializer(separator: Separator())
+                let serializer = Repetition(.one...Cardinal(2), operation: Element()).serializer(separator: Separator())
                 var buffer = [9]
                 #expect(throws: Either<Repetition<ClosedRange<Cardinal>, Element>.Error, Either<ElementError, Never>>.left(.excessive(actual: 3))) {
                     try serializer.serialize([1, 2, 3], into: &buffer)

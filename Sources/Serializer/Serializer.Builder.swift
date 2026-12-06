@@ -145,6 +145,3 @@ extension Serializer.Builder where Buffer: ~Copyable & ~Escapable {
         }
     }
 #endif
-
-@available(*, deprecated, renamed: "Serializer.Builder")
-public typealias Builder<Buffer: ~Copyable & ~Escapable> = Serializer.Builder<Buffer>

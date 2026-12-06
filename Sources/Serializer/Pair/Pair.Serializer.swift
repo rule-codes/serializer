@@ -16,10 +16,6 @@
         @frozen
         public struct Serializer<Failure: Swift::Error>: Serializing, ~Copyable {
 
-            public typealias Output = Pair::Pair<First.Output, Second.Output>
-
-            public typealias Buffer = First.Buffer
-
             @usableFromInline
             internal let first: First
 
@@ -46,23 +42,6 @@
                 self.firstFailure = failure.first
                 self.secondFailure = failure.second
             }
-
-            @inlinable
-            public borrowing func serialize(
-                _ output: borrowing Output,
-                into buffer: inout Buffer
-            ) throws(Failure) {
-                do throws(First.Failure) {
-                    try first.serialize(output.first, into: &buffer)
-                } catch {
-                    throw firstFailure(error)
-                }
-                do throws(Second.Failure) {
-                    try second.serialize(output.second, into: &buffer)
-                } catch {
-                    throw secondFailure(error)
-                }
-            }
         }
 
         @_disfavoredOverload
@@ -84,6 +63,37 @@
                 upstream: self,
                 failure: Pair::Pair<(First.Failure) -> First.Failure, (Second.Failure) -> First.Failure>({ $0 }, { $0 })
             )
+        }
+    }
+
+    extension Pair.Serializer
+    where
+        First: ~Copyable,
+        Second: ~Copyable,
+        First.Output: ~Copyable & Escapable,
+        Second.Output: ~Copyable & Escapable,
+        First.Buffer: ~Copyable & ~Escapable,
+        Second.Buffer: ~Copyable & ~Escapable
+    {
+        public typealias Output = Pair::Pair<First.Output, Second.Output>
+
+        public typealias Buffer = First.Buffer
+
+        @inlinable
+        public borrowing func serialize(
+            _ output: borrowing Output,
+            into buffer: inout Buffer
+        ) throws(Failure) {
+            do throws(First.Failure) {
+                try first.serialize(output.first, into: &buffer)
+            } catch {
+                throw firstFailure(error)
+            }
+            do throws(Second.Failure) {
+                try second.serialize(output.second, into: &buffer)
+            } catch {
+                throw secondFailure(error)
+            }
         }
     }
 

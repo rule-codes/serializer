@@ -49,7 +49,7 @@
         }
     }
 
-    private enum IdentifierTag {}
+    private enum Identity {}
 
     private enum TestFailure: Swift::Error, Equatable {
         case rejected
@@ -73,7 +73,7 @@
         }
     }
 
-    private typealias Identifier = Tagged::Tagged<IdentifierTag, Value>
+    private typealias Identifier = Tagged::Tagged<Identity, Value>
 
 #endif
 
@@ -81,7 +81,7 @@
     extension `Tagged Integration Tests` {
         @Suite struct `Tagged serialization borrows noncopyable underlying values` {
             @Test func `tagged owned values can be printed repeatedly`() {
-                typealias Token = Tagged<IdentifierTag, OwnedValue>
+                typealias Token = Tagged<Identity, OwnedValue>
                 let token = Token(_unchecked: OwnedValue(rawValue: 9))
                 var buffer: [Int] = []
                 let serializer = Token.Serializer(OwnedValueSerializer())

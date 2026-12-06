@@ -15,14 +15,15 @@
 
             @inlinable
             public init(_ string: StaticString) {
-                unsafe (self.bytes = Swift::Array(
+                let bytes = unsafe Swift::Array(
                     string.utf8Start.withMemoryRebound(
                         to: UInt8.self,
                         capacity: string.utf8CodeUnitCount
                     ) {
                         unsafe UnsafeBufferPointer(start: $0, count: string.utf8CodeUnitCount)
                     }.lazy.map(Byte.init(bitPattern:))
-                ))
+                )
+                self.bytes = bytes
             }
         }
     }
@@ -64,8 +65,4 @@
             self.bytes = String(value).utf8.map(Byte.init(bitPattern:))
         }
     }
-
-    @available(*, deprecated, renamed: "Serializer.Literal")
-    public typealias Literal<Buffer: RangeReplaceableCollection> = Serializer.Literal<Buffer>
-    where Buffer.Element == Byte
 #endif
