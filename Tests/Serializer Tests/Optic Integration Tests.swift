@@ -52,6 +52,7 @@
                     switch error {
                     case .left:
                         Issue.record("Expected a right failure")
+
                     case .right(let backward):
                         #expect(backward == .negative)
                     }
@@ -95,6 +96,7 @@
                     switch error {
                     case .left:
                         Issue.record("Expected a right failure")
+
                     case .right(.mismatch(let node)):
                         #expect(node == .empty)
                     }
@@ -154,6 +156,7 @@
         switch node {
         case .leaf(let value):
             "leaf(\(value))"
+
         case .empty:
             "empty"
         }
@@ -206,6 +209,7 @@
             switch output {
             case .left(let node):
                 buffer.append(contentsOf: "left(\(describe(node)))".utf8)
+
             case .right(let value):
                 buffer.append(contentsOf: "right(\(value))".utf8)
             }

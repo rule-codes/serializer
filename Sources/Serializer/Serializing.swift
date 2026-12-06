@@ -2,9 +2,6 @@ public protocol Serializing<Output, Buffer, Failure>: ~Copyable {
     associatedtype Output: ~Copyable & ~Escapable
     associatedtype Buffer: ~Copyable & ~Escapable
     associatedtype Failure: Swift::Error = Never
-    // Copyable: with a noncopyable Body the requirement is a read coroutine, and the default's coroutine reached a
-    // conforming module as a shared function without a body, which a compiler with assertions (Windows) stops on
-    // (rule-codes/toolchain-issues#25).
     associatedtype Body = Never
 
     @Serializer.Builder<Buffer>
@@ -228,6 +225,7 @@ where
                 switch prism.match(copy source) {
                 case .left(let target):
                     throw transform(target)
+
                 case .right(let focus):
                     return focus
                 }

@@ -34,6 +34,7 @@
                     } catch {
                         throw .left(error)
                     }
+
                 case .right(let parser):
                     do throws(Right.Failure) {
                         try parser.serialize(output, into: &buffer)
