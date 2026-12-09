@@ -1,6 +1,6 @@
 # serializer
 
-Use this package to write typed values into a buffer by composing serializers. Start from `Serializing`: implement `serialize(_:into:)` for a leaf, or give the conformer a `body` built with `Serializer.Builder<Buffer>` for a composite. Use `Serializer.Witness<Output, Buffer, Failure>` to wrap a closure or a builder block. `Serializer` is the namespace of the package. The output may be noncopyable or nonescapable and is only borrowed, the buffer may be noncopyable, and every failure is typed. To read values in, use the sibling package swift-parser instead. To parse and serialize from one definition, use swift-coder. For exact byte layouts such as endianness, LEB128 or Base 64, use swift-binary.
+Use this package to write typed values into a buffer by composing serializers. Start from `Serializing`: implement `serialize(_:into:)` for a leaf, or give the conformer a `body` built with `Serializer.Builder<Buffer>` for a composite. Use `Serializer.Witness<Output, Buffer, Failure>` to wrap a closure or a builder block. `Serializer` is the namespace of the package. The output may be noncopyable or nonescapable and is only borrowed, the buffer may be noncopyable, and every failure is typed. To read values in, use the sibling package parser instead. To parse and serialize from one definition, use coder. For exact byte layouts such as endianness, LEB128 or Base 64, use binary.
 
 ## Laws
 
