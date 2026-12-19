@@ -16,10 +16,10 @@
         // CEILING: Map keeps the transform as a closure with a lifetime dependence, so the transform is
         //   converted to that type, and the conversion keeps it in a context.
         @Test
-        func `Serializing.mapFailure(_:) keeps its transform`() {
+        func `Serializing.failure(map:) keeps its transform`() {
             let witness = Serializer.Witness<Int, Int, CancellationError>({ _, _ in })
-            Self.record("Serializing.mapFailure(_:)", expected: 1) {
-                Benchmark.consume(witness.mapFailure({ _ in CancellationError() }))
+            Self.record("Serializing.failure(map:)", expected: 1) {
+                Benchmark.consume(witness.failure(map: { _ in CancellationError() }))
             }
         }
     }
