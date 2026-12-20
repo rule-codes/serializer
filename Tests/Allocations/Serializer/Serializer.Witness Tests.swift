@@ -6,9 +6,9 @@
     extension Allocations {
         // CEILING: The witness keeps the composition its builder made in the context of the closure it stores.
         @Test
-        func `Serializer.Witness.init(_:) keeps its composition`() {
+        func `Serializer.Witness.init(_: () -> S) keeps its composition`() {
             let composition = Serializer.Witness<Int, Int, CancellationError>({ _, _ in })
-            Self.record("Serializer.Witness.init(_:)", expected: 1) {
+            Self.record("Serializer.Witness.init(_: () -> S)", expected: 1) {
                 Benchmark.consume(Serializer.Witness<Int, Int, CancellationError>({ composition }))
             }
         }
