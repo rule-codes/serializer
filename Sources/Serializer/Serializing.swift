@@ -126,7 +126,11 @@ where
             >.Adapter<ForwardFailure, Never>
         ) -> Map<Replacement, Output, Failure>.Serializer<Self>
         where Output == Target {
-            contramap { replacement in adapter.backward(copy replacement) }
+            .init(
+                upstream: self,
+                transform: { replacement throws(Failure) in adapter.backward(copy replacement) },
+                failure: { $0 }
+            )
         }
 
         @_disfavoredOverload
@@ -147,9 +151,13 @@ where
             >.Adapter<ForwardFailure, BackwardFailure>
         ) -> Map<Replacement, Output, Either<Failure, BackwardFailure>>.Serializer<Self>
         where Output == Target {
-            contramap { replacement throws(BackwardFailure) in
-                try adapter.backward(copy replacement)
-            }
+            .init(
+                upstream: self,
+                transform: { replacement throws(Either<Failure, BackwardFailure>) in
+                    do throws(BackwardFailure) { return try adapter.backward(copy replacement) } catch { throw .right(error) }
+                },
+                failure: { .left($0) }
+            )
         }
     }
 
@@ -171,7 +179,11 @@ where
             >.Isomorphism
         ) -> Map<Replacement, Output, Failure>.Serializer<Self>
         where Output == Target {
-            contramap { replacement in isomorphism.backward(copy replacement) }
+            .init(
+                upstream: self,
+                transform: { replacement throws(Failure) in isomorphism.backward(copy replacement) },
+                failure: { $0 }
+            )
         }
     }
 
@@ -194,7 +206,11 @@ where
             >.Prism
         ) -> Map<Replacement, Output, Failure>.Serializer<Self>
         where Output == Target {
-            contramap { replacement in prism.embed(copy replacement) }
+            .init(
+                upstream: self,
+                transform: { replacement throws(Failure) in prism.embed(copy replacement) },
+                failure: { $0 }
+            )
         }
 
         @inlinable
@@ -207,7 +223,11 @@ where
             >.Prism
         ) -> Map<Source, Output, Failure>.Serializer<Self>
         where Output == Either<Target, Focus> {
-            contramap { source in prism.match(copy source) }
+            .init(
+                upstream: self,
+                transform: { source throws(Failure) in prism.match(copy source) },
+                failure: { $0 }
+            )
         }
 
         @_disfavoredOverload
@@ -222,15 +242,19 @@ where
             failure transform: @escaping (consuming Target) -> MatchFailure
         ) -> Map<Source, Output, Either<Failure, MatchFailure>>.Serializer<Self>
         where Output == Focus {
-            contramap { source throws(MatchFailure) in
-                switch prism.match(copy source) {
-                case .left(let target):
-                    throw transform(target)
+            .init(
+                upstream: self,
+                transform: { source throws(Either<Failure, MatchFailure>) in
+                    switch prism.match(copy source) {
+                    case .left(let target):
+                        throw .right(transform(target))
 
-                case .right(let focus):
-                    return focus
-                }
-            }
+                    case .right(let focus):
+                        return focus
+                    }
+                },
+                failure: { .left($0) }
+            )
         }
     }
 
