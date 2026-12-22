@@ -1,15 +1,88 @@
 # serializer
 
-Use this package to write typed values into a buffer by composing serializers. Start from `Serializing`: implement `serialize(_:into:)` for a leaf, or give the conformer a `body` built with `Serializer.Builder<Buffer>` for a composite. Use `Serializer.Witness<Output, Buffer, Failure>` to wrap a closure or a builder block. `Serializer` is the namespace of the package. The output may be noncopyable or nonescapable and is only borrowed, the buffer may be noncopyable, and every failure is typed. To read values in, use the sibling package parser instead. To parse and serialize from one definition, use coder. For exact byte layouts such as endianness, LEB128 or Base 64, use binary.
+Use this package to write typed values into a buffer by composing serializers.
 
-## Laws
+Class: atom.
 
-- Serializing only appends. No serializer clears, replaces or rewinds the buffer, and no combinator rolls back on failure: what earlier stages wrote stays in the buffer, and no stage after the failure runs. A failed serializer stays usable for the next call.
-- The builder block passed to `Serializer.Witness<Output, Buffer, Failure>` runs once, at construction, and every call reuses the composition it built. A builder `if`/`else` is decided at that moment, and later changes to the condition have no effect.
-- `Pair.Serializer<Failure>`, which backs each further line of a builder block, writes its first half before its second. A failure carries its provenance: the first half's failure on the left of the `Either`, the second's on the right. When both halves fail with the same type, the failure is that type and provenance is not kept. `Either.Serializer` likewise places the left branch's failure on the left and the right branch's on the right, whatever their types.
-- `Map.Serializer<Upstream>` runs its transform before the upstream. When the transform fails, nothing is written and the upstream is not called. A throwing transform over a fallible upstream puts the upstream's failure on the left and the transform's on the right. `Map.Error.Serializer<Upstream>`, which `failure(map:)` returns, calls its transform only when the upstream fails, once per failure, and leaves successful writes untouched.
-- `Lazy.Serializer<Failure>` caches nothing. Every call runs the factory, uses the fresh serializer once and destroys it. When the factory fails, nothing is written, the failure is on the left, and the next call runs the factory again.
-- `Repetition.Serializer` and `Repetition.Serializer.Separated<Separator>` check the bounds against the element count before writing anything, and empty bounds reject every output, the empty array included. Bounds are checked on every call, not at construction. Elements are written in array order. The separator is written only between elements, never before the first or after the last, so an empty or single-element output writes none. Element failures are on the left of the inner `Either` and separator failures on the right.
-- `Swift.Optional.Serializer` writes nothing for `nil` and propagates a present value's failure. `Tagged.Serializer<Upstream>` writes exactly what its upstream writes for the underlying value. `Always.Serializer<Buffer>` writes nothing, whatever its value and the output.
-- `Swift.Array.Serializer<Buffer>` and `Serializer.Literal<Buffer>` (trait `Byte`) ignore the output and append their stored elements. A `Serializer.Literal<Buffer>` built from a string holds its UTF-8 bytes.
-- `serialize(_:)` without a buffer starts from an empty `Buffer()` and returns it only when serializing succeeds.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/serializer", branch: "main")`
+- `.product(name: "Serializer", package: "serializer")`
+
+## Products
+
+- `Serializer` (library)
+
+## Traits
+
+- `Either`
+- `Map`
+- `Pair`
+- `Optic`
+- `Always`
+- `Lazy`
+- `Tagged`
+- `Repetition`
+- `Byte`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Serializer
+
+- `Always.Serializer` (struct)
+- `Always.Serializer.Failure` (typealias)
+- `Always.Serializer.Output` (typealias)
+- `Array.Serializer` (struct)
+- `Array.Serializer.Failure` (typealias)
+- `Array.Serializer.Output` (typealias)
+- `Either.Serializer` (struct)
+- `Either.Serializer.Buffer` (typealias)
+- `Either.Serializer.Failure` (typealias)
+- `Either.Serializer.Output` (typealias)
+- `Lazy.Serializer` (struct)
+- `Lazy.Serializer.Buffer` (typealias)
+- `Lazy.Serializer.Output` (typealias)
+- `Map.Error.Serializer` (struct)
+- `Map.Error.Serializer.Buffer` (typealias)
+- `Map.Error.Serializer.Failure` (typealias)
+- `Map.Error.Serializer.Output` (typealias)
+- `Map.Serializer` (struct)
+- `Map.Serializer.Buffer` (typealias)
+- `Map.Serializer.Output` (typealias)
+- `Optional.Serializer` (struct)
+- `Optional.Serializer.Buffer` (typealias)
+- `Optional.Serializer.Failure` (typealias)
+- `Optional.Serializer.Output` (typealias)
+- `Pair.Serializer` (struct)
+- `Pair.Serializer.Buffer` (typealias)
+- `Pair.Serializer.Output` (typealias)
+- `Repetition.Serializer` (struct)
+- `Repetition.Serializer.Buffer` (typealias)
+- `Repetition.Serializer.Failure` (typealias)
+- `Repetition.Serializer.Output` (typealias)
+- `Repetition.Serializer.Separated` (struct)
+- `Repetition.Serializer.Separated.Buffer` (typealias)
+- `Repetition.Serializer.Separated.Failure` (typealias)
+- `Repetition.Serializer.Separated.Output` (typealias)
+- `Serializer` (enum)
+- `Serializer.Builder` (struct)
+- `Serializer.Literal` (struct)
+- `Serializer.Literal.Body` (typealias)
+- `Serializer.Literal.Failure` (typealias)
+- `Serializer.Literal.Output` (typealias)
+- `Serializer.Witness` (struct)
+- `Serializing` (protocol)
+- `Tagged.Serializer` (struct)
+- `Tagged.Serializer.Buffer` (typealias)
+- `Tagged.Serializer.Failure` (typealias)
+- `Tagged.Serializer.Output` (typealias)
