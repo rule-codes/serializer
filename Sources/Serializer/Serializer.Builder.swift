@@ -145,3 +145,7 @@ extension Serializer.Builder where Buffer: ~Copyable & ~Escapable {
         }
     }
 #endif
+
+extension Serializer.Builder: Swift.Sendable where Buffer: Swift.Sendable {}
+extension Serializer.Builder: Swift.Equatable where Buffer: Swift.Equatable {}
+extension Serializer.Builder: Swift.Hashable where Buffer: Swift.Hashable {}

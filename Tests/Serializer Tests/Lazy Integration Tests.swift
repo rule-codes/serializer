@@ -137,4 +137,28 @@
     extension IntSerializer {
         borrowing func serialize(_ output: Int, into buffer: inout [Int]) { buffer.append(output) }
     }
+
+    extension `Lazy Integration Tests`.`Lazy serializer ownership and failure stages` {
+        @Test func `a serializer failure after a throwing factory is on the right`() {
+            let serializer = Lazy { () throws(FactoryError) -> Refusing in Refusing() }.serializer()
+            var buffer: [Int] = []
+            #expect(throws: Either<FactoryError, Refusal>.right(.always)) {
+                try serializer.serialize(1, into: &buffer)
+            }
+        }
+
+        @Test func `the builder keeps both failure stages of a throwing factory`() {
+            let serializer = Serializer.Witness { Lazy { () throws(FactoryError) -> Refusing in throw .unavailable } }
+            var buffer: [Int] = []
+            #expect(throws: Either<FactoryError, Refusal>.left(.unavailable)) {
+                try serializer.serialize(1, into: &buffer)
+            }
+        }
+    }
+    private enum Refusal: Swift.Error, Equatable { case always }
+    private struct Refusing: Serializing {}
+
+    extension Refusing {
+        borrowing func serialize(_ output: Int, into buffer: inout [Int]) throws(Refusal) { throw .always }
+    }
 #endif

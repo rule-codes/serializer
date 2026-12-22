@@ -118,4 +118,16 @@
             #expect(buffer == "xyz".utf8.map(Byte.init(bitPattern:)))
         }
     }
+
+    extension `Literal Tests`.Unit {
+        @Test
+        func `a static string, a scalar and a grapheme each give their UTF-8 bytes`() {
+            let fixed: StaticString = "Hi"
+            var buffer: [Byte] = []
+            Serializer.Literal<[Byte]>(fixed).serialize((), into: &buffer)
+            Serializer.Literal<[Byte]>(unicodeScalarLiteral: "é").serialize((), into: &buffer)
+            Serializer.Literal<[Byte]>(extendedGraphemeClusterLiteral: "🇳🇱").serialize((), into: &buffer)
+            #expect(buffer == "Hié🇳🇱".utf8.map(Byte.init(bitPattern:)))
+        }
+    }
 #endif

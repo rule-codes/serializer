@@ -121,4 +121,30 @@
         }
     }
 
+    extension `Pair Integration Tests`.`Pair Serializer Tests` {
+        @Test
+        func `collapsed failures come from either half unchanged`() {
+            let serializer: Pair::Pair<Literal, Literal>.Serializer<LiteralError> =
+                Pair::Pair(Literal("a"), Literal("b")).serializer()
+            var buffer: [UInt8] = []
+            #expect(throws: LiteralError.expected("a")) {
+                try serializer.serialize(Pair::Pair("x", "b"), into: &buffer)
+            }
+            #expect(throws: LiteralError.expected("b")) {
+                try serializer.serialize(Pair::Pair("a", "x"), into: &buffer)
+            }
+        }
+
+        @Test
+        func `the builder keeps which of two differently failing parts failed`() {
+            let serializer = Serializer.Witness {
+                Literal("a")
+                OtherLiteral("b")
+            }
+            var buffer: [UInt8] = []
+            #expect(throws: Either<LiteralError, OtherError>.right(.expected("b"))) {
+                try serializer.serialize(Pair::Pair("a", "x"), into: &buffer)
+            }
+        }
+    }
 #endif

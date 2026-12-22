@@ -12,23 +12,24 @@
         public struct Serializer<Failure: Swift::Error>: Serializing {
 
             public let wrapped: Lazy::Lazy<Value, FactoryFailure>
-            @usableFromInline internal let factoryFailure: (FactoryFailure) -> Failure
-            @usableFromInline internal let serializeFailure: (Value.Failure) -> Failure
+            @usableFromInline internal let failure: (Either<FactoryFailure, Value.Failure>) -> Failure
 
             @inlinable
             public init(_ wrapped: Lazy::Lazy<Value, FactoryFailure>)
             where FactoryFailure == Never, Failure == Value.Failure {
                 self.wrapped = wrapped
-                self.factoryFailure = { $0 }
-                self.serializeFailure = { $0 }
+                self.failure = {
+                    switch $0 {
+                    case .right(let error): error
+                    }
+                }
             }
 
             @inlinable
             public init(_ wrapped: Lazy::Lazy<Value, FactoryFailure>)
             where Failure == Either<FactoryFailure, Value.Failure> {
                 self.wrapped = wrapped
-                self.factoryFailure = { .left($0) }
-                self.serializeFailure = { .right($0) }
+                self.failure = { $0 }
             }
         }
 
@@ -58,12 +59,12 @@
             do throws(FactoryFailure) {
                 parser = try wrapped()
             } catch {
-                throw factoryFailure(error)
+                throw failure(.left(error))
             }
             do throws(Value.Failure) {
                 try parser.serialize(output, into: &buffer)
             } catch {
-                throw serializeFailure(error)
+                throw failure(.right(error))
             }
         }
     }

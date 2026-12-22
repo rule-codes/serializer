@@ -216,4 +216,56 @@
         }
     }
 
+    extension `Optic Integration Tests`.`Optic Serializer Tests` {
+        @Test
+        func `every optic keeps the failure of the serializer below it`() {
+            var buffer: [UInt8] = []
+            #expect(throws: Full.self) {
+                try RefusingText().map(backward: textWrapper).serialize(TextValue(rawValue: "1"), into: &buffer)
+            }
+            #expect(throws: (any Swift.Error).self) {
+                try RefusingNumber().map(matching: leaf, failure: MatchFailure.mismatch)
+                    .serialize(.leaf(1), into: &buffer)
+            }
+            #expect(throws: Full.self) {
+                try RefusingText().map(backward: totalAdapter).serialize(1, into: &buffer)
+            }
+            #expect(throws: (any Swift.Error).self) {
+                try RefusingText().map(backward: nonNegativeAdapter).serialize(1, into: &buffer)
+            }
+            #expect(throws: Full.self) {
+                try RefusingNode().map(embedding: leaf).serialize(1, into: &buffer)
+            }
+            #expect(throws: Full.self) {
+                try RefusingBranch().map(matching: leaf).serialize(.leaf(1), into: &buffer)
+            }
+            #expect(buffer.isEmpty)
+        }
+    }
+
+    private struct Full: Swift.Error {}
+
+    private struct RefusingText: Serializing {}
+
+    extension RefusingText {
+        borrowing func serialize(_ output: String, into buffer: inout [UInt8]) throws(Full) { throw Full() }
+    }
+
+    private struct RefusingNumber: Serializing {}
+
+    extension RefusingNumber {
+        borrowing func serialize(_ output: Int, into buffer: inout [UInt8]) throws(Full) { throw Full() }
+    }
+
+    private struct RefusingNode: Serializing {}
+
+    extension RefusingNode {
+        borrowing func serialize(_ output: Node, into buffer: inout [UInt8]) throws(Full) { throw Full() }
+    }
+
+    private struct RefusingBranch: Serializing {}
+
+    extension RefusingBranch {
+        borrowing func serialize(_ output: Either<Node, Int>, into buffer: inout [UInt8]) throws(Full) { throw Full() }
+    }
 #endif

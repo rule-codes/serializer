@@ -155,4 +155,16 @@ extension Owned {
             }
         }
     }
+
+    #if Either
+        extension `Body and Ownership Tests`.`Serializer conditional construction chooses one branch` {
+            @Test func `an Either of serializers written in the builder runs its case`() throws {
+                let either: Either<Infallible, Positive> = .right(Positive())
+                let serializer = Serializer.Witness { either }
+                var buffer: [Int] = []
+                try serializer.serialize(4, into: &buffer)
+                #expect(buffer == [4])
+            }
+        }
+    #endif
 #endif

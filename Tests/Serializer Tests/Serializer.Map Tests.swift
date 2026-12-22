@@ -93,4 +93,12 @@
         }
     }
 
+    extension `Serializer.Map Tests`.`Serializer contramaps borrow transformed values and distinguish stage failures` {
+        @Test
+        func `a total contramap passes the upstream failure through`() {
+            let mapped = NonZero().contramap { (text: borrowing String) -> UInt8 in UInt8(text.count) }
+            var buffer: [UInt8] = []
+            #expect(throws: Rejection.zero) { try mapped.serialize("", into: &buffer) }
+        }
+    }
 #endif
