@@ -15,15 +15,7 @@
 
             @inlinable
             public init(_ string: StaticString) {
-                let bytes = unsafe Swift::Array(
-                    string.utf8Start.withMemoryRebound(
-                        to: UInt8.self,
-                        capacity: string.utf8CodeUnitCount
-                    ) {
-                        unsafe UnsafeBufferPointer(start: $0, count: string.utf8CodeUnitCount)
-                    }.lazy.map(Byte.init(bitPattern:))
-                )
-                self.bytes = bytes
+                self.bytes = string.withUTF8Buffer { unsafe $0.map(Byte.init(bitPattern:)) }
             }
         }
     }
@@ -31,10 +23,6 @@
     extension Serializer.Literal: Serializing {
 
         public typealias Output = Void
-
-        public typealias Failure = Never
-
-        public typealias Body = Never
 
         @inlinable
         public func serialize(_ output: Void, into buffer: inout Buffer) {

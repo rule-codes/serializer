@@ -1,4 +1,4 @@
-#if Map
+#if Map || Optic
     public import Map
 
     extension Map where Source: ~Copyable & ~Escapable, Target: ~Copyable & Escapable {

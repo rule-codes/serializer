@@ -1,4 +1,4 @@
-#if Map
+#if Map || Optic
     public import Map
 
     extension Map.Error where Source: Swift::Error, Target: Swift::Error, Failure == Never {

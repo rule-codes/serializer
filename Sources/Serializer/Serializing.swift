@@ -56,9 +56,9 @@ where
     }
 }
 
-#if Map
-    public import Map
+#if Map || Optic
     public import Either
+    public import Map
 
     extension Serializing
     where Self: ~Copyable, Output: ~Copyable & Escapable, Buffer: ~Copyable & ~Escapable {
@@ -93,10 +93,7 @@ where
             .init(upstream: self, transform: transform, failure: { $0 })
         }
     }
-#endif
 
-#if Map
-    public import Map
     extension Serializing
     where Self: ~Copyable, Output: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
 
@@ -161,12 +158,6 @@ where
         }
     }
 
-#endif
-
-#if Optic
-    public import Map
-    public import Optic
-
     extension Serializing where Self: ~Copyable, Buffer: ~Copyable & ~Escapable {
 
         @inlinable
@@ -186,13 +177,6 @@ where
             )
         }
     }
-
-#endif
-
-#if Optic
-    public import Either
-    public import Map
-    public import Optic
 
     extension Serializing where Self: ~Copyable, Buffer: ~Copyable & ~Escapable {
 
@@ -230,7 +214,6 @@ where
             )
         }
 
-        @_disfavoredOverload
         @inlinable
         public consuming func map<Source, Target, Focus, Replacement, MatchFailure: Swift::Error>(
             matching prism: Optic::Optic<
@@ -257,5 +240,4 @@ where
             )
         }
     }
-
 #endif

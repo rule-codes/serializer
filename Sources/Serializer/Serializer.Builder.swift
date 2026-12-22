@@ -23,7 +23,7 @@ extension Serializer.Builder where Buffer: ~Copyable & ~Escapable {
     }
 }
 
-#if Either
+#if Either || Map || Pair || Optic || Lazy || Repetition
     public import Either
 
     extension Serializer.Builder where Buffer: ~Copyable & ~Escapable {

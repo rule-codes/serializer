@@ -1,7 +1,7 @@
-#if Either
+#if Either || Map || Pair || Optic || Lazy || Repetition
     @_exported public import Either
 #endif
-#if Map
+#if Map || Optic
     @_exported public import Map
 #endif
 #if Pair

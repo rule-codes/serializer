@@ -1,4 +1,4 @@
-#if Either
+#if Either || Map || Pair || Optic || Lazy || Repetition
     public import Either
 
     extension Either
@@ -43,16 +43,16 @@
         @inlinable
         public borrowing func serialize(_ output: borrowing Output, into buffer: inout Buffer) throws(Failure) {
             switch wrapped {
-            case .left(let parser):
+            case .left(let serializer):
                 do throws(Left.Failure) {
-                    try parser.serialize(output, into: &buffer)
+                    try serializer.serialize(output, into: &buffer)
                 } catch {
                     throw .left(error)
                 }
 
-            case .right(let parser):
+            case .right(let serializer):
                 do throws(Right.Failure) {
-                    try parser.serialize(output, into: &buffer)
+                    try serializer.serialize(output, into: &buffer)
                 } catch {
                     throw .right(error)
                 }

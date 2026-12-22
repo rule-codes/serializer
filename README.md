@@ -40,10 +40,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### Serializer
 
 - `Always.Serializer` (struct)
-- `Always.Serializer.Failure` (typealias)
 - `Always.Serializer.Output` (typealias)
 - `Array.Serializer` (struct)
-- `Array.Serializer.Failure` (typealias)
 - `Array.Serializer.Output` (typealias)
 - `Either.Serializer` (struct)
 - `Either.Serializer.Buffer` (typealias)
@@ -77,8 +75,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Serializer` (enum)
 - `Serializer.Builder` (struct)
 - `Serializer.Literal` (struct)
-- `Serializer.Literal.Body` (typealias)
-- `Serializer.Literal.Failure` (typealias)
 - `Serializer.Literal.Output` (typealias)
 - `Serializer.Witness` (struct)
 - `Serializing` (protocol)

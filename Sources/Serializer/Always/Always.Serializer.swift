@@ -28,7 +28,6 @@
 
     extension Always::Always.Serializer where Buffer: ~Copyable & ~Escapable {
         public typealias Output = Value
-        public typealias Failure = Never
 
         @inlinable
         public borrowing func serialize(_ output: borrowing Value, into buffer: inout Buffer) {}

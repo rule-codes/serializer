@@ -55,14 +55,14 @@
 
         @inlinable
         public borrowing func serialize(_ output: borrowing Output, into buffer: inout Buffer) throws(Failure) {
-            let parser: Value
+            let serializer: Value
             do throws(FactoryFailure) {
-                parser = try wrapped()
+                serializer = try wrapped()
             } catch {
                 throw failure(.left(error))
             }
             do throws(Value.Failure) {
-                try parser.serialize(output, into: &buffer)
+                try serializer.serialize(output, into: &buffer)
             } catch {
                 throw failure(.right(error))
             }

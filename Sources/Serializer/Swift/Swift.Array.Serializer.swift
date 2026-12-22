@@ -13,8 +13,6 @@ extension Swift.Array {
 extension Swift.Array.Serializer {
     public typealias Output = Void
 
-    public typealias Failure = Never
-
     @inlinable
     public borrowing func serialize(_ output: Void, into buffer: inout Buffer) {
         buffer.append(contentsOf: elements)
