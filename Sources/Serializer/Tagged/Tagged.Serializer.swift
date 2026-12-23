@@ -42,4 +42,7 @@
         Upstream.Output: ~Copyable,
         Upstream.Buffer: ~Copyable & ~Escapable
     {}
+
+    extension Tagged::Tagged.Serializer: Swift.Equatable where Upstream: Swift.Equatable {}
+    extension Tagged::Tagged.Serializer: Swift.Hashable where Upstream: Swift.Hashable {}
 #endif
