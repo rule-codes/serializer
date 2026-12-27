@@ -36,6 +36,28 @@
                 #expect(buffer == [9])
             }
 
+            @Test func `separated empty bounds and too few elements are refused before a write`() {
+                let empty = Repetition(Cardinal.zero..<Cardinal.zero, operation: Element()).serializer(separator: Separator())
+                var buffer = [9]
+                #expect(throws: Either<Repetition<Range<Cardinal>, Element>.Error, Either<ElementError, Never>>.left(.emptyBounds)) {
+                    try empty.serialize([], into: &buffer)
+                }
+                let pair = Repetition(Cardinal(2)..<Cardinal(4), operation: Element()).serializer(separator: Separator())
+                #expect(throws: Either<Repetition<Range<Cardinal>, Element>.Error, Either<ElementError, Never>>.left(.insufficient(actual: 1))) {
+                    try pair.serialize([1], into: &buffer)
+                }
+                #expect(buffer == [9])
+            }
+
+            @Test func `a failing element stops the repetition after its partial write`() {
+                let serializer = Repetition(Cardinal.zero..., operation: Element()).serializer()
+                var buffer: [Int] = []
+                #expect(throws: Either<Repetition<PartialRangeFrom<Cardinal>, Element>.Error, ElementError>.right(.rejected)) {
+                    try serializer.serialize([1, -1, 3], into: &buffer)
+                }
+                #expect(buffer == [1, -1])
+            }
+
             @Test func `empty and singleton arrays never emit a separator`() throws {
                 let serializer = Repetition(Cardinal.zero..., operation: Element()).serializer(separator: FailingSeparator())
                 var buffer: [Int] = []
