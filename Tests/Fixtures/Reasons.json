@@ -1,14 +1,14 @@
 [
   {
     "place": "Sources/Serializer/Byte/Serializer.Literal.swift init unseen",
-    "digest": "052d1b2ab28a5aee-ef33329fe22f544b",
+    "digest": "330120992e57c718-f61896d78784b45f",
     "claim": "safe",
     "reason": "withUTF8Buffer of StaticString takes every static string, also one that holds a single scalar, and has no precondition; the parameter string is handed over unchanged. The closure on this line only maps the bytes of the buffer inside the call, and no pointer leaves it. A copy through description, which the tool can read, would allocate a String more for a long literal.",
     "writer": 9725
   },
   {
     "place": "Sources/Serializer/Serializing.swift body fatal",
-    "digest": "6106ce5d53c3c5b7-eb81bacce951ac74",
+    "digest": "92b1a815ca912ac4-7ff26d6a807f4bb9",
     "claim": "precondition",
     "reason": "body is a requirement of Serializing that can neither fail nor return nothing: for a leaf serializer its type is Never, which has no value. A leaf states serialize(_:into:) itself and nothing in the package reads its body. An exit test in Serializer.Protocol Tests holds it.",
     "writer": 9725
