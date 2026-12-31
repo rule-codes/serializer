@@ -53,4 +53,8 @@
             self.bytes = String(value).utf8.map(Byte.init(bitPattern:))
         }
     }
+
+    extension Serializer.Literal: Swift.Sendable where Buffer: Swift.Sendable {}
+    extension Serializer.Literal: Swift.Equatable where Buffer: Swift.Equatable {}
+    extension Serializer.Literal: Swift.Hashable where Buffer: Swift.Hashable {}
 #endif

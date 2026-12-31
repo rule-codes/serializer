@@ -45,4 +45,6 @@
 
     extension Tagged::Tagged.Serializer: Swift.Equatable where Upstream: Swift.Equatable {}
     extension Tagged::Tagged.Serializer: Swift.Hashable where Upstream: Swift.Hashable {}
+
+    extension Tagged::Tagged.Serializer: Swift.Sendable where Upstream: Swift.Sendable {}
 #endif
