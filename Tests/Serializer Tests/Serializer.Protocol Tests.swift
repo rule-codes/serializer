@@ -1,4 +1,5 @@
 import Serializer
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `Serializer.Protocol Tests` {}
@@ -83,7 +84,7 @@ extension TokenSerializer {
 
 #if os(macOS) || os(Linux) || os(Windows)
     extension `Serializer.Protocol Tests`.`Serializer leaves append borrowed values and preserve typed failures` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a leaf serializer has no body to read`() async {
             await #expect(processExitsWith: .failure) {
                 _ = Digit().body

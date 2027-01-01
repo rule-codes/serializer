@@ -40,6 +40,7 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/carrier", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -75,6 +76,7 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Byte"])),
                 .product(name: "Carrier", package: "carrier", condition: .when(traits: ["Byte"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Serializer Tests"
         ),
