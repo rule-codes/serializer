@@ -5,7 +5,7 @@
 
     extension Repetition
     where
-        Bounds: Cardinal.Range,
+        Bounds: Cardinal.Limits,
         Operation: Serializing & ~Copyable,
         Operation.Output: Copyable & Escapable,
         Operation.Buffer: ~Copyable & ~Escapable
@@ -44,7 +44,7 @@
 
     extension Repetition.Serializer: Copyable
     where
-        Bounds: Cardinal.Range,
+        Bounds: Cardinal.Limits,
         Operation: Serializing<Operation.Output, Operation.Buffer, Operation.Failure> & Copyable,
         Operation.Output: Copyable & Escapable,
         Operation.Buffer: ~Copyable & ~Escapable

@@ -77,6 +77,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Serializer Test Support"),
                 .target(name: "Serializer"),
+                .product(name: "Cardinal Test Support", package: "cardinal", condition: .when(traits: ["Repetition"])),
                 .product(name: "Always", package: "always", condition: .when(traits: ["Always"])),
                 .product(name: "Either", package: "either", condition: .when(traits: ["Either", "Map", "Pair", "Optic", "Lazy", "Repetition"])),
                 .product(name: "Lazy", package: "lazy", condition: .when(traits: ["Lazy"])),

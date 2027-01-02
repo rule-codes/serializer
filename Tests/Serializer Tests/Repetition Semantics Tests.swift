@@ -1,4 +1,5 @@
 #if Repetition
+    import Cardinal_Test_Support
     import Serializer
     import Testing
 
@@ -25,6 +26,14 @@
                     try serializer.serialize([1, 2, 3, 4], into: &buffer)
                 }
                 #expect(buffer == [9])
+            }
+
+            @Test func `the range of a serializer keeps the law of its bounds`() throws {
+                let range = Cardinal(2)...Cardinal(3)
+                var buffer: [Int] = []
+                try Repetition(range, operation: Element()).serializer().serialize([1, 2], into: &buffer)
+                #expect(buffer == [1, 2])
+                for count: Cardinal in [0, 1, 2, 3, 4, 6, .max] { #expect(Cardinal.Laws.bounds(range, decide: count)) }
             }
 
             @Test func `separated count validation precedes every write`() {
