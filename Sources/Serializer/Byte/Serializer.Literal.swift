@@ -34,7 +34,7 @@
 
         @inlinable
         public init(stringLiteral value: String) {
-            self.bytes = value.utf8.map(Byte.init(bitPattern:))
+            self.bytes = [Byte](utf8: value)
         }
     }
 
@@ -42,7 +42,7 @@
 
         @inlinable
         public init(unicodeScalarLiteral value: Unicode.Scalar) {
-            self.bytes = String(value).utf8.map(Byte.init(bitPattern:))
+            self.bytes = [Byte](utf8: String(value))
         }
     }
 
@@ -50,7 +50,7 @@
 
         @inlinable
         public init(extendedGraphemeClusterLiteral value: Character) {
-            self.bytes = String(value).utf8.map(Byte.init(bitPattern:))
+            self.bytes = [Byte](utf8: String(value))
         }
     }
 

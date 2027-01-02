@@ -58,15 +58,15 @@
             let literal = Serializer.Literal<[Byte]>("Hi")
             var buffer: [Byte] = []
             literal.serialize((), into: &buffer)
-            #expect(buffer == "Hi".utf8.map(Byte.init(bitPattern:)))
+            #expect(buffer == [Byte](utf8: "Hi"))
         }
 
         @Test
         func `Literal appends to existing buffer (does not replace)`() {
             let literal = Serializer.Literal<[Byte]>(", world")
-            var buffer: [Byte] = "hello".utf8.map(Byte.init(bitPattern:))
+            var buffer: [Byte] = [Byte](utf8: "hello")
             literal.serialize((), into: &buffer)
-            #expect(buffer == "hello, world".utf8.map(Byte.init(bitPattern:)))
+            #expect(buffer == [Byte](utf8: "hello, world"))
         }
     }
 
@@ -75,9 +75,9 @@
         @Test
         func `Literal with empty bytes is a no-op`() {
             let literal = Serializer.Literal<[Byte]>([] as [Byte])
-            var buffer: [Byte] = "preserved".utf8.map(Byte.init(bitPattern:))
+            var buffer: [Byte] = [Byte](utf8: "preserved")
             literal.serialize((), into: &buffer)
-            #expect(buffer == "preserved".utf8.map(Byte.init(bitPattern:)))
+            #expect(buffer == [Byte](utf8: "preserved"))
         }
 
         @Test
@@ -85,7 +85,7 @@
             let literal: Serializer.Literal<[Byte]> = ", "
             var buffer: [Byte] = []
             literal.serialize((), into: &buffer)
-            #expect(buffer == ", ".utf8.map(Byte.init(bitPattern:)))
+            #expect(buffer == [Byte](utf8: ", "))
         }
     }
 
@@ -114,7 +114,7 @@
 
             let literal = Serializer.Literal<[Byte]>("xyz")
             let buffer: [Byte] = literal.serialize(())
-            #expect(buffer == "xyz".utf8.map(Byte.init(bitPattern:)))
+            #expect(buffer == [Byte](utf8: "xyz"))
         }
     }
 
@@ -126,7 +126,7 @@
             Serializer.Literal<[Byte]>(fixed).serialize((), into: &buffer)
             Serializer.Literal<[Byte]>(unicodeScalarLiteral: "é").serialize((), into: &buffer)
             Serializer.Literal<[Byte]>(extendedGraphemeClusterLiteral: "🇳🇱").serialize((), into: &buffer)
-            #expect(buffer == "Hié🇳🇱".utf8.map(Byte.init(bitPattern:)))
+            #expect(buffer == [Byte](utf8: "Hié🇳🇱"))
         }
     }
 #endif
