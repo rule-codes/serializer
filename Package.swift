@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Serializer", targets: ["Serializer"])
+        .library(name: "Serializer", targets: ["Serializer"]),
+        .library(name: "Serializer Test Support", targets: ["Serializer Test Support"]),
     ],
     traits: [
         .trait(name: "Either", description: "Serialization integration for Either"),
@@ -64,9 +65,17 @@ let package = Package(
             ],
             path: "Sources/Serializer"
         ),
+        .target(
+            name: "Serializer Test Support",
+            dependencies: [
+                .target(name: "Serializer")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Serializer Tests",
             dependencies: [
+                .target(name: "Serializer Test Support"),
                 .target(name: "Serializer"),
                 .product(name: "Always", package: "always", condition: .when(traits: ["Always"])),
                 .product(name: "Either", package: "either", condition: .when(traits: ["Either", "Map", "Pair", "Optic", "Lazy", "Repetition"])),
