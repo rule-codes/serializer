@@ -20,7 +20,7 @@ let package = Package(
         .trait(name: "Map", description: "Borrowed serialization contramaps"),
         .trait(name: "Pair", description: "Structural serialization products"),
         .trait(name: "Optic", description: "Serialization integration for Optic"),
-        .trait(name: "Always", description: "Discarding serialization for Always"),
+        .trait(name: "Always", description: "The serializer of the unit constant"),
         .trait(name: "Lazy", description: "Deferred serialization factories"),
         .trait(name: "Tagged", description: "Serialization of tagged values"),
         .trait(name: "Repetition", description: "Bounded and separated serialization"),

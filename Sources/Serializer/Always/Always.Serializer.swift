@@ -1,22 +1,16 @@
 #if Always
     public import Always
 
-    extension Always::Always {
+    extension Always::Always where Value == Void {
 
         @frozen
-
         public struct Serializer<Buffer: ~Copyable & ~Escapable>: Serializing {
 
-            public let base: Always::Always<Value>
+            public let base: Always::Always<Void>
 
             @inlinable
-            public init(_ base: Always::Always<Value>) {
+            public init(_ base: Always::Always<Void>) {
                 self.base = base
-            }
-
-            @inlinable
-            public init(_ value: Value) {
-                self.base = Always::Always(value)
             }
         }
 
@@ -27,10 +21,10 @@
     }
 
     extension Always::Always.Serializer where Buffer: ~Copyable & ~Escapable {
-        public typealias Output = Value
+        public typealias Output = Void
 
         @inlinable
-        public borrowing func serialize(_ output: borrowing Value, into buffer: inout Buffer) {}
+        public borrowing func serialize(_ output: borrowing Void, into buffer: inout Buffer) {}
     }
 
 #endif

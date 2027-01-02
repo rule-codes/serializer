@@ -87,9 +87,9 @@
 
         @Test
         func `Always.serializer()`() {
-            let always = Always(1)
+            let always = Always()
             Self.record("Always::Always.serializer()", expected: 0) {
-                let serializer: Always<Int>.Serializer<Int> = always.serializer()
+                let serializer: Always<Void>.Serializer<Int> = always.serializer()
                 Benchmark.consume(serializer)
             }
         }
